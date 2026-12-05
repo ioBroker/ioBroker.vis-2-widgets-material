@@ -77,6 +77,8 @@ const mediaTypes = [
     'artist',
     'cover',
     'state',
+    'play',
+    'pause',
     'duration',
     'elapsed',
     'prev',
@@ -127,6 +129,8 @@ interface PlayerRxData {
     cover: string;
     color: string;
     state: string;
+    play?: string;
+    pause?: string;
     duration: string;
     elapsed: string;
     prev: string;
@@ -205,6 +209,18 @@ class Player extends Generic<PlayerRxData, PlayerState> {
                             onChange: loadStates,
                             type: 'id',
                             label: 'state',
+                        },
+                        {
+                            name: 'play',
+                            onChange: loadStates,
+                            type: 'id',
+                            label: 'play',
+                        },
+                        {
+                            name: 'pause',
+                            onChange: loadStates,
+                            type: 'id',
+                            label: 'pause',
                         },
                         {
                             name: 'duration',
@@ -546,7 +562,20 @@ class Player extends Generic<PlayerRxData, PlayerState> {
                             <IconButton
                                 onClick={() => {
                                     const st = this.getPropertyValue('state');
-                                    if (typeof st === 'string') {
+                                    const isPlaying = st === 'play' || st === true;
+                                    if (
+                                        isPlaying &&
+                                        this.state.rxData.pause &&
+                                        this.state.rxData.pause !== 'nothing_selected'
+                                    ) {
+                                        this.props.context.setValue(this.state.rxData.pause, true);
+                                    } else if (
+                                        !isPlaying &&
+                                        this.state.rxData.play &&
+                                        this.state.rxData.play !== 'nothing_selected'
+                                    ) {
+                                        this.props.context.setValue(this.state.rxData.play, true);
+                                    } else if (typeof st === 'string') {
                                         this.props.context.setValue(
                                             this.state.rxData.state,
                                             st === 'play' ? 'pause' : 'play',
