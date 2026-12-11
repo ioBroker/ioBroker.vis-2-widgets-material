@@ -26,7 +26,7 @@
         "@emotion/styled": "^11.14.1",
         "@iobroker/gui-components": "^10.4.10",
         "@mui/icons-material": "^9.5.0",
-        "@mui/material": "^9.5.0",
+        "@mui/material": "^9.6.0",
         "@mui/system": "^9.6.0",
         "@types/leaflet": "^1.9.22",
         "@types/node": "^26.6.11",
