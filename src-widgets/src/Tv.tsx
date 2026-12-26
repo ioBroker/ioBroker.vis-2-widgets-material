@@ -66,6 +66,8 @@ export const TV_FIELDS = {
     INPUT: 'oid-input',
     APP: 'oid-app',
     ART_MODE: 'oid-art-mode',
+    REWIND: 'oid-rewind',
+    FORWARD: 'oid-forward',
     UNREACH: 'oid-unreach',
 } as const;
 
@@ -383,6 +385,8 @@ class Tv extends Generic<TvRxData, TvState> {
                         { name: TV_FIELDS.INPUT, label: 'tv_input', type: 'id' },
                         { name: TV_FIELDS.APP, label: 'tv_app', type: 'id' },
                         { name: TV_FIELDS.ART_MODE, label: 'tv_art_mode', type: 'id' },
+                        { name: TV_FIELDS.REWIND, label: 'tv_rewind', type: 'id', noSubscribe: true },
+                        { name: TV_FIELDS.FORWARD, label: 'tv_fast_forward', type: 'id', noSubscribe: true },
                         { name: TV_FIELDS.UNREACH, label: 'tv_unreach', type: 'id' },
                     ],
                 },
@@ -568,6 +572,18 @@ class Tv extends Generic<TvRxData, TvState> {
         return this.state.keys[key]
             ? this.tvRenderButton(key, content, Generic.t(title), () => this.tvSend('KEY', key), sx)
             : null;
+    }
+
+    /** Rewind or fast forward: the state of its own if the TV has one, else the key of the remote */
+    tvRenderSeek(
+        name: 'REWIND' | 'FORWARD',
+        content: React.ReactNode,
+        title: string,
+        sx: Record<string, unknown>,
+    ): React.JSX.Element | null {
+        return this.tvGetOid(name)
+            ? this.tvRenderButton(name, content, Generic.t(title), () => this.tvSend(name, true), sx)
+            : this.tvRenderKey(name === 'REWIND' ? 'REWIND' : 'FAST_FORWARD', content, title, sx);
     }
 
     tvRenderPower(size: number): React.JSX.Element | null {
@@ -964,12 +980,12 @@ class Tv extends Generic<TvRxData, TvState> {
                     {this.tvShows('showMedia')
                         ? Tv.tvRow(
                               [
-                                  this.tvRenderKey('REWIND', <FastRewind fontSize="small" />, 'tv_rewind', small),
+                                  this.tvRenderSeek('REWIND', <FastRewind fontSize="small" />, 'tv_rewind', small),
                                   this.tvRenderKey('PLAY', <PlayArrow fontSize="small" />, 'tv_play', small),
                                   this.tvRenderKey('PAUSE', <Pause fontSize="small" />, 'tv_pause', small),
                                   this.tvRenderKey('STOP', <Stop fontSize="small" />, 'tv_stop', small),
-                                  this.tvRenderKey(
-                                      'FAST_FORWARD',
+                                  this.tvRenderSeek(
+                                      'FORWARD',
                                       <FastForward fontSize="small" />,
                                       'tv_fast_forward',
                                       small,

@@ -117,6 +117,9 @@ const DEVICE_ICONS: Partial<Record<Types, string>> = {
     [Types.weatherForecast]: '',
 };
 
+// a presence sensor looks like a motion sensor
+DEVICE_ICONS[Types.presence] = DEVICE_ICONS[Types.motion];
+
 const MEDIA_TYPES = [
     'title',
     'artist',
@@ -126,6 +129,8 @@ const MEDIA_TYPES = [
     'elapsed',
     'prev',
     'next',
+    'reverse',
+    'forward',
     'volume',
     'mute',
     'repeat',
@@ -286,7 +291,7 @@ export function getDeviceWidget(device: DetectorDevice, standardIcons?: boolean)
         };
     }
 
-    if (device.deviceType === 'motion') {
+    if (device.deviceType === 'motion' || device.deviceType === 'presence') {
         return simpleState(device, 'ACTUAL', style, {
             colorEnabled: 'rgba(52,170,68,1)',
             iconSmall: ICONS.noMotion,
@@ -369,6 +374,8 @@ export function getDeviceWidget(device: DetectorDevice, standardIcons?: boolean)
             if (role && currentMediaTypes.includes(role)) {
                 currentMediaTypes.splice(currentMediaTypes.indexOf(role), 1);
                 result.data[role] = _state._id;
+            } else if (_state?.common?.role === 'switch.power') {
+                result.data.power = _state._id;
             }
         });
         return result;
@@ -780,8 +787,8 @@ export const getDeviceWidgetOnePage = (
         addSwitch('value.temperature', { type: 'info' });
         return addSwitch('value.humidity', { type: 'info' });
     }
-    if (device.deviceType === 'motion') {
-        return addSwitch('sensor.motion', {
+    if (device.deviceType === 'motion' || device.deviceType === 'presence') {
+        return addSwitch(`sensor.${device.deviceType}`, {
             type: 'info',
             colorEnabled: 'rgba(52,170,68,1)',
             infoInactiveIcon: ICONS.noMotion,

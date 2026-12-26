@@ -4,8 +4,11 @@ import Color from 'color';
 import { getColorSync } from 'colorthief';
 
 import {
+    FastForwardRounded,
+    FastRewindRounded,
     PauseRounded,
     PlayArrowRounded,
+    PowerSettingsNewRounded,
     SkipNextRounded,
     SkipPreviousRounded,
     RepeatRounded,
@@ -83,6 +86,8 @@ const mediaTypes = [
     'elapsed',
     'prev',
     'next',
+    'reverse',
+    'forward',
     'volume',
     'mute',
     'repeat',
@@ -113,6 +118,11 @@ const loadStates = async (
                     ) {
                         currentMediaTypes.splice(currentMediaTypes.indexOf(role), 1);
                         data[role] = state._id;
+                    } else if (
+                        state?.common?.role === 'switch.power' &&
+                        (!data.power || data.power === 'nothing_selected')
+                    ) {
+                        data.power = state._id;
                     }
                 });
                 changeData(data);
@@ -135,6 +145,9 @@ interface PlayerRxData {
     elapsed: string;
     prev: string;
     next: string;
+    reverse?: string;
+    forward?: string;
+    power?: string;
     volume: string;
     mute: string;
     repeat: string;
@@ -245,6 +258,24 @@ class Player extends Generic<PlayerRxData, PlayerState> {
                             onChange: loadStates,
                             type: 'id',
                             label: 'next',
+                        },
+                        {
+                            name: 'reverse',
+                            onChange: loadStates,
+                            type: 'id',
+                            label: 'tv_rewind',
+                        },
+                        {
+                            name: 'forward',
+                            onChange: loadStates,
+                            type: 'id',
+                            label: 'tv_fast_forward',
+                        },
+                        {
+                            name: 'power',
+                            onChange: loadStates,
+                            type: 'id',
+                            label: 'tv_power',
                         },
                         {
                             name: 'volume',
@@ -518,8 +549,25 @@ class Player extends Generic<PlayerRxData, PlayerState> {
                             <div style={styles.artist}>{playerArtist}</div>
                         ) : null}
                         {(this.state.rxData.shuffle && this.state.rxData.shuffle !== 'nothing_selected') ||
-                        (this.state.rxData.repeat && this.state.rxData.repeat !== 'nothing_selected') ? (
+                        (this.state.rxData.repeat && this.state.rxData.repeat !== 'nothing_selected') ||
+                        (this.state.rxData.power && this.state.rxData.power !== 'nothing_selected') ? (
                             <div style={styles.mode}>
+                                {this.state.rxData.power && this.state.rxData.power !== 'nothing_selected' ? (
+                                    <IconButton
+                                        color={this.getPropertyValue('power') ? 'primary' : undefined}
+                                        title={Generic.t(
+                                            this.getPropertyValue('power') ? 'tv_power_off' : 'tv_power_on',
+                                        )}
+                                        onClick={() =>
+                                            this.props.context.setValue(
+                                                this.state.rxData.power!,
+                                                !this.getPropertyValue('power'),
+                                            )
+                                        }
+                                    >
+                                        <PowerSettingsNewRounded />
+                                    </IconButton>
+                                ) : null}
                                 {this.state.rxData.repeat && this.state.rxData.repeat !== 'nothing_selected' ? (
                                     <IconButton
                                         color={this.getPropertyValue('repeat') ? 'primary' : undefined}
@@ -559,6 +607,13 @@ class Player extends Generic<PlayerRxData, PlayerState> {
                                     <SkipPreviousRounded fontSize="large" />
                                 </IconButton>
                             ) : null}
+                            {this.state.rxData.reverse && this.state.rxData.reverse !== 'nothing_selected' ? (
+                                <IconButton
+                                    onClick={() => this.props.context.setValue(this.state.rxData.reverse!, true)}
+                                >
+                                    <FastRewindRounded fontSize="large" />
+                                </IconButton>
+                            ) : null}
                             <IconButton
                                 onClick={() => {
                                     const st = this.getPropertyValue('state');
@@ -591,6 +646,13 @@ class Player extends Generic<PlayerRxData, PlayerState> {
                                     <PlayArrowRounded fontSize="large" />
                                 )}
                             </IconButton>
+                            {this.state.rxData.forward && this.state.rxData.forward !== 'nothing_selected' ? (
+                                <IconButton
+                                    onClick={() => this.props.context.setValue(this.state.rxData.forward!, true)}
+                                >
+                                    <FastForwardRounded fontSize="large" />
+                                </IconButton>
+                            ) : null}
                             {this.state.rxData.next && this.state.rxData.next !== 'nothing_selected' ? (
                                 <IconButton onClick={() => this.props.context.setValue(this.state.rxData.next, true)}>
                                     <SkipNextRounded fontSize="large" />
